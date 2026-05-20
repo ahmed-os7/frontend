@@ -1,0 +1,10 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import AppLayout from "./components/AppLayout";
+import Spinner from "./components/Spinner";
+import { useAuth } from "./hooks/useAuth";
+import Login from "./pages/Login"; import Register from "./pages/Register"; import ForgotPassword from "./pages/ForgotPassword"; import ResetPassword from "./pages/ResetPassword";
+import Dashboard from "./pages/Dashboard"; import Images from "./pages/Images"; import Predictions from "./pages/Predictions"; import ActiveLearning from "./pages/ActiveLearning"; import Retrain from "./pages/Retrain"; import Model from "./pages/Model"; import Account from "./pages/Account";
+function Protected(){ const {authenticated,loading}=useAuth(); if(loading) return <div className="center-screen"><Spinner label="Checking session..."/></div>; return authenticated ? <AppLayout/> : <Navigate to="/login" replace/>; }
+function Public({children}){ const {authenticated,loading}=useAuth(); if(loading) return <div className="center-screen"><Spinner label="Checking session..."/></div>; return authenticated ? <Navigate to="/app/dashboard" replace/> : children; }
+function Root(){ const {authenticated}=useAuth(); return <Navigate to={authenticated?"/app/dashboard":"/login"} replace/>; }
+export default function App(){ return <Routes><Route path="/" element={<Root/>}/><Route path="/login" element={<Public><Login/></Public>}/><Route path="/register" element={<Public><Register/></Public>}/><Route path="/forgot-password" element={<Public><ForgotPassword/></Public>}/><Route path="/reset-password" element={<Public><ResetPassword/></Public>}/><Route path="/app" element={<Protected/>}><Route index element={<Navigate to="dashboard" replace/>}/><Route path="dashboard" element={<Dashboard/>}/><Route path="images" element={<Images/>}/><Route path="predictions" element={<Predictions/>}/><Route path="active-learning" element={<ActiveLearning/>}/><Route path="retrain" element={<Retrain/>}/><Route path="model" element={<Model/>}/><Route path="account" element={<Account/>}/></Route><Route path="*" element={<Root/>}/></Routes>; }
